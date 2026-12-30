@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Prompt ป้ายยา Studio</title>
+  <style>
+    :root {
+      --bg: #070D1F; --surface: #0F172A; --surface-2: #162238;
+      --border: rgba(56, 189, 248, 0.25); --border-strong: #38BDF8;
+      --text: #F1F5F9; --muted: #94A3B8; --ok: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #070D1F; color: var(--text); padding: 12px 12px 48px; }
+    .container { max-width: 760px; margin: 0 auto; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 12px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #2563EB, #38BDF8);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .brand-text h1 { font-size: 0.95rem; color: #fff; }
+    .brand-text p { font-size: 0.68rem; color: var(--muted); }
+    .icon-btn {
+      background: var(--surface-2); color: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 10px; font-size: 0.76rem; cursor: pointer;
+    }
+    .section {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px 14px; margin-bottom: 14px;
+    }
+    .section-head { display: flex; gap: 10px; margin-bottom: 12px; }
+    .step-badge {
+      width: 28px; height: 28px; border-radius: 50%; background: #2563EB;
+      color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .section-head h2 { font-size: 0.96rem; color: #fff; }
+    .section-head p { font-size: 0.76rem; color: var(--muted); }
+    .style-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      max-height: 460px; overflow-y: auto;
+    }
+    .style-card {
+      background: var(--surface-2); border: 2px solid transparent;
+      border-radius: 12px; overflow: hidden; cursor: pointer;
+    }
+    .style-card.active { border-color: var(--border-strong); }
+    .style-img-wrap {
+      position: relative; width: 100%; aspect-ratio: 3/4;
+      background: #0B132B; display: flex; align-items: center; justify-content: center;
+    }
+    .style-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .style-fallback { font-size: 1.9rem; display: none; }
+    .style-num {
+      position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.75);
+      color: #BAE6FD; font-size: 0.62rem; padding: 1px 5px; border-radius: 8px;
+    }
+    .style-title { font-size: 0.7rem; padding: 6px 4px; text-align: center; color: #fff; }
+    .selected-bar {
+      margin-top: 10px; padding: 9px 12px; background: rgba(37,99,235,0.2);
+      border: 1px solid var(--border); border-radius: 10px; font-size: 0.8rem;
+    }
+    .pill-group { margin-bottom: 12px; }
+    .pill-label { font-size: 0.82rem; color: #BAE6FD; margin-bottom: 6px; display: block; font-weight: bold; }
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill {
+      background: var(--surface-2); border: 1px solid rgba(255,255,255,0.18);
+      color: #CBD5E1; padding: 6px 11px; border-radius: 999px; font-size: 0.76rem; cursor: pointer;
+    }
+    .pill.active { background: #2563EB; border-color: #38BDF8; color: #fff; }
+    .upload-box {
+      display: block; border: 2px dashed var(--border-strong); border-radius: 14px;
+      padding: 16px; text-align: center; cursor: pointer; margin-bottom: 10px;
+    }
+    .preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .preview-item { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; }
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .remove-img {
+      position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
+      border-radius: 50%; background: red; color: #fff; border: none;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; color: #BAE6FD; margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%; background: var(--surface-2); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px; padding: 10px; color: #fff; font-size: 0.86rem;
+    }
+    .scene-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .scene-btn {
+      background: var(--surface-2); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px; padding: 9px 4px; color: #CBD5E1; text-align: center; font-size: 0.78rem;
+    }
+    .scene-btn.active { background: #2563EB; border-color: #38BDF8; color: #fff; }
+    .gen-btn {
+      width: 100%; background: linear-gradient(135deg, #2563EB, #38BDF8);
+      color: #fff; border: none; border-radius: 14px; padding: 14px; font-size: 0.96rem; font-weight: bold;
+    }
+    .output-wrap { margin-top: 16px; display: none; }
+    .output-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px; margin-bottom: 12px;
+    }
+    .output-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .copy-btn { background: #0284C7; color: #fff; border: none; border-radius: 8px; padding: 5px 10px; font-size: 0.74rem; }
+    .output-text { font-size: 0.8rem; white-space: pre-wrap; color: #E2E8F0; line-height: 1.5; }
+    #errBox { display:none; background:#7F1D1D; color:#fff; padding:10px; border-radius:10px; margin-bottom:12px; font-size:0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="errBox"></div>
+
+    <div class="header">
+      <div class="brand">
+        <div class="logo">✨</div>
+        <div class="brand-text">
+          <h1>Prompt ป้ายยา Studio</h1>
+          <p>สร้าง Prompt ภาพ & วิดีโอแยกฉาก Meta AI</p>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="randomizeAll()">🎲 สุ่ม</button>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="step-badge">1</div>
+        <div>
+          <h2>เลือกสไตล์คลิป (S1–S24)</h2>
+          <p>แตะเลือกสไตล์ภาพและโครงสร้างคลิปหลัก</p>
+        </div>
+      </div>
+      <div id="styleGrid" class="style-grid"></div>
+      <div id="selectedStyleBar" class="selected-bar"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="step-badge">2</div>
+        <div>
+          <h2>องค์ประกอบในคลิป</h2>
+          <p>เลือกได้กลุ่มละ 1 อย่าง</p>
+        </div>
+      </div>
+      <div id="pillGroups"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="step-badge">3</div>
+        <div>
+          <h2>แนบรูปสินค้า & ตั้งค่าคลิป</h2>
+          <p>สร้าง Prompt คู่กับรูปสินค้าจริง</p>
+        </div>
+      </div>
+
+      <label for="fileInput" class="upload-box">
+        <div>⬆ แตะเพื่อเลือกรูปสินค้า (<span id="imgCount">0/4</span>)</div>
+      </label>
+      <input id="fileInput" type="file" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)" />
+      <div id="previewGrid" class="preview-grid"></div>
+
+      <div class="field">
+        <label>ชื่อสินค้า *</label>
+        <input id="productName" type="text" placeholder="เช่น แก้วเก็บความเย็น 30oz" />
+      </div>
+
+      <div class="field">
+        <label>จุดเด่นสินค้า</label>
+        <textarea id="productFeatures" rows="2" placeholder="เช่น เก็บน้ำแข็งได้ 24 ชม."></textarea>
+      </div>
+
+      <div class="field">
+        <label>จำนวนฉาก (Meta AI — ฉากละ 10 วิ)</label>
+        <div class="scene-options">
+          <div class="scene-btn" data-s="1" onclick="selectScene(1)">1 ฉาก (10 วิ)</div>
+          <div class="scene-btn" data-s="2" onclick="selectScene(2)">2 ฉาก (20 วิ)</div>
+          <div class="scene-btn active" data-s="3" onclick="selectScene(3)">3 ฉาก (30 วิ)</div>
+        </div>
+      </div>
+
+      <button class="gen-btn" onclick="generateAll()">✨ สร้าง Prompt ภาพ + วิดีโอ</button>
+    </div>
+
+    <div id="outputWrap" class="output-wrap">
+      <div class="output-card">
+        <div class="output-head">
+          <h3>🖼️ Image Prompt</h3>
+          <button class="copy-btn" onclick="copyText('imagePromptOutput')">คัดลอก</button>
+        </div>
+        <div id="imagePromptOutput" class="output-text"></div>
+      </div>
+      <div class="output-card">
+        <div class="output-head">
+          <h3>🎬 Video Prompt (Meta AI)</h3>
+          <button class="copy-btn" onclick="copyText('videoPromptOutput')">คัดลอก</button>
+        </div>
+        <div id="videoPromptOutput" class="output-text"></div>
+      </div>
+      <div class="output-card">
+        <div class="output-head">
+          <h3>🎙️ สคริปต์เสียงพากย์</h3>
+          <button class="copy-btn" onclick="copyText('scriptOutput')">คัดลอก</button>
+        </div>
+        <div id="scriptOutput" class="output-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.onerror = function(msg, url, line) {
+      var box = document.getElementById("errBox");
+      box.style.display = "block";
+      box.textContent = "Error: " + msg + " (บรรทัด " + line + ")";
+    };
+
+    var styles = [
+      { id: 1, code: "S1", emoji: "🍳", title: "คนคู่สินค้าในครัว", en: "creator holding product in kitchen" },
+      { id: 2, code: "S2", emoji: "✋", title: "มือถือสินค้า POV", en: "POV hand holding product" },
+      { id: 3, code: "S3", emoji: "🪞", title: "ลองใส่หน้ากระจก", en: "trying product in front of mirror" },
+      { id: 4, code: "S4", emoji: "🔧", title: "สาธิตในร้านช่าง", en: "demo in workshop" },
+      { id: 5, code: "S5", emoji: "📦", title: "อันบ็อกซ์เปิดกล่อง", en: "unboxing product box" },
+      { id: 6, code: "S6", emoji: "✨", title: "ก่อน-หลังใช้", en: "before and after result" },
+      { id: 7, code: "S7", emoji: "⚖️", title: "เทียบ 2 ตัวเลือก", en: "comparing two options" },
+      { id: 8, code: "S8", emoji: "💡", title: "ปัญหา-ทางแก้", en: "problem and solution" },
+      { id: 9, code: "S9", emoji: "🔴", title: "ไลฟ์ขายของ", en: "live selling ring light" },
+      { id: 10, code: "S10", emoji: "🎧", title: "ASMR โคลสอัพ", en: "ASMR close up texture" },
+      { id: 11, code: "S11", emoji: "🤩", title: "ลองครั้งแรก รีแอ็กชัน", en: "first try reaction" },
+      { id: 12, code: "S12", emoji: "📋", title: "สอนใช้ทีละขั้น", en: "step by step tutorial" },
+      { id: 13, code: "S13", emoji: "🙌", title: "ถือสินค้าคู่หน้ากล้อง", en: "holding two products facing camera" },
+      { id: 14, code: "S14", emoji: "🔍", title: "สัมผัสเนื้อผิวโคลสอัพ", en: "macro texture close up" },
+      { id: 15, code: "S15", emoji: "🏭", title: "หยิบจากชั้นคลังสินค้า", en: "picking from warehouse shelf" },
+      { id: 16, code: "S16", emoji: "🖥️", title: "วางบนโต๊ะใช้งานจริง", en: "placed on real desk" },
+      { id: 17, code: "S17", emoji: "👗", title: "ลองชุดเต็มตัว", en: "full body outfit try on" },
+      { id: 18, code: "S18", emoji: "🧺", title: "สาธิตของใช้ในบ้าน", en: "home utility demo" },
+      { id: 19, code: "S19", emoji: "🎨", title: "เลือกสีหลายแบบ", en: "multiple color lineup" },
+      { id: 20, code: "S20", emoji: "🎒", title: "เปิดช่องโชว์ความจุ", en: "opening bag compartments" },
+      { id: 21, code: "S21", emoji: "☕", title: "ตั้งสินค้าบนโต๊ะทำงาน", en: "desk setup with laptop" },
+      { id: 22, code: "S22", emoji: "🛍️", title: "โชว์แพ็กคู่คุ้มค่า", en: "twin pack value bundle" },
+      { id: 23, code: "S23", emoji: "🧴", title: "ถือขวดโคลสอัพ", en: "holding bottle close up" },
+      { id: 24, code: "S24", emoji: "✌️", title: "เทียบสองขวดในมือ", en: "holding two bottles side by side" }
+    ];
+
+    var groups = [
+      { key: "hook", label: "ฮุกเปิดคลิป", options: ["ถือสินค้าเข้ากล้องทันที", "ถือสองชิ้นคู่เข้ากล้อง", "ถามคำถามเปิดก่อนเลย"] },
+      { key: "reviewer", label: "ผู้รีวิว", options: ["คนคู่สินค้า พูดหน้ากล้อง", "มือถือสินค้า ไม่เห็นหน้า", "เสียงบรรยาย ไม่มีคน"] },
+      { key: "scene", label: "ฉาก", options: ["บ้าน แสงธรรมชาติ", "ครัวบ้าน", "พื้นหลังเรียบ", "โต๊ะทำงาน"] },
+      { key: "cta", label: "ปิดท้าย CTA", options: ["กดตะกร้าเหลืองเลย", "ลิงก์อยู่ใต้คลิป", "คอมเมนต์ไว้ เดี๋ยวแปะลิงก์"] }
+    ];
+
+    var selectedStyle = styles[12];
+    var selectedOptions = { hook: groups[0].options[0], reviewer: groups[1].options[1], scene: groups[2].options[0], cta: groups[3].options[0] };
+    var uploadedImages = [];
+    var sceneCount = 3;
+
+    function handleImgFallback(imgEl, code) {
+      if (!imgEl.dataset.jpg) {
+        imgEl.dataset.jpg = "1";
+        imgEl.src = "styles/" + code + ".jpg";
+      } else {
+        imgEl.style.display = "none";
+        if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = "block";
+      }
+    }
+
+    function renderStyles() {
+      var html = "";
+      for (var i = 0; i < styles.length; i++) {
+        var s = styles[i];
+        var cls = (selectedStyle.id === s.id) ? "style-card active" : "style-card";
+        html += '<div class="' + cls + '" onclick="pickStyle(' + s.id + ')">' +
+          '<div class="style-img-wrap">' +
+            '<img src="styles/' + s.code + '.png" onerror="handleImgFallback(this, \'' + s.code + '\')" />' +
+            '<div class="style-fallback">' + s.emoji + '</div>' +
+            '<span class="style-num">' + s.code + '</span>' +
+          '</div>' +
+          '<div class="style-title">' + s.title + '</div>' +
+        '</div>';
+      }
+      document.getElementById("styleGrid").innerHTML = html;
+      document.getElementById("selectedStyleBar").innerHTML = "สไตล์ที่เลือก: <b>" + selectedStyle.code + " · " + selectedStyle.title + "</b>";
+    }
+
+    function pickStyle(id) {
+      for (var i = 0; i < styles.length; i++) {
+        if (styles[i].id === id) selectedStyle = styles[i];
+      }
+      renderStyles();
+    }
+
+    function renderPills() {
+      var html = "";
+      for (var i = 0; i < groups.length; i++) {
+        var g = groups[i];
+        html += '<div class="pill-group"><span class="pill-label">' + g.label + '</span><div class="pills">';
+        for (var j = 0; j < g.options.length; j++) {
+          var opt = g.options[j];
+          var cls = (selectedOptions[g.key] === opt) ? "pill active" : "pill";
+          html += '<button type="button" class="' + cls + '" onclick="pickOpt(\'' + g.key + '\', ' + j + ')">' + opt + '</button>';
+        }
+        html += '</div></div>';
+      }
+      document.getElementById("pillGroups").innerHTML = html;
+    }
+
+    function pickOpt(key, idx) {
+      for (var i = 0; i < groups.length; i++) {
+        if (groups[i].key === key) selectedOptions[key] = groups[i].options[idx];
+      }
+      renderPills();
+    }
+
+    function selectScene(n) {
+      sceneCount = n;
+      var btns = document.querySelectorAll(".scene-btn");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].className = (Number(btns[i].getAttribute("data-s")) === n) ? "scene-btn active" : "scene-btn";
+      }
+    }
+
+    function handleFiles(files) {
+      for (var i = 0; i < files.length && uploadedImages.length < 4; i++) {
+        (function(f) {
+          var r = new FileReader();
+          r.onload = function(e) {
+            uploadedImages.push({ name: f.name, url: e.target.result });
+            renderImages();
+          };
+          r.readAsDataURL(f);
+        })(files[i]);
+      }
+    }
+
+    function renderImages() {
+      document.getElementById("imgCount").textContent = uploadedImages.length + "/4";
+      var html = "";
+      for (var i = 0; i < uploadedImages.length; i++) {
+        html += '<div class="preview-item"><img src="' + uploadedImages[i].url + '" /><button class="remove-img" onclick="removeImg(' + i + ')">×</button></div>';
+      }
+      document.getElementById("previewGrid").innerHTML = html;
+    }
+
+    function removeImg(i) {
+      uploadedImages.splice(i, 1);
+      renderImages();
+    }
+
+    function randomizeAll() {
+      selectedStyle = styles[Math.floor(Math.random() * styles.length)];
+      renderStyles();
+    }
+
+    function generateAll() {
+      var name = document.getElementById("productName").value || "สินค้าตัวอย่าง";
+      var feat = document.getElementById("productFeatures").value || "ใช้งานง่าย คุ้มค่า";
+      var ref = uploadedImages.length > 0 ? "Attach " + uploadedImages.length + " product photo(s)." : "Attach your product photo.";
+
+      var imgP = "[Image Prompt | Style " + selectedStyle.code + " | 9:16]\n" +
+        selectedStyle.en + ", product: " + name + " (" + feat + "). Setting: " + selectedOptions.scene + ". " + ref + " Keep product 100% identical.";
+
+      var vidP = "";
+      var scrP = "";
+      for (var s = 1; s <= sceneCount; s++) {
+        vidP += "ฉาก " + s + " (10s): [Meta AI 9:16] " + selectedStyle.en + " | " + name + " (" + feat + ") | " + (s === 1 ? selectedOptions.hook : selectedOptions.cta) + " | " + ref + " Leave 1.5s silent buffer.\n\n";
+        scrP += "ฉาก " + s + ": " + (s === 1 ? "ทุกคนดูนี่! " + name + " งานดีมาก" : s === 2 ? "จุดเด่นคือ " + feat : "คุ้มจริง " + selectedOptions.cta) + "\n";
+      }
+
+      document.getElementById("imagePromptOutput").textContent = imgP;
+      document.getElementById("videoPromptOutput").textContent = vidP;
+      document.getElementById("scriptOutput").textContent = scrP;
+      document.getElementById("outputWrap").style.display = "block";
+    }
+
+    function copyText(id) {
+      var txt = document.getElementById(id).textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+    }
+
+    renderStyles();
+    renderPills();
+  </script>
+</body>
+</html>
